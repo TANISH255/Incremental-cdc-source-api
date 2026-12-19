@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source API Console</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #667085; --line: #e4e7ec;
+    --accent: #2457d6; --accent-text: #ffffff; --ok: #137a3f; --warn: #a15c00; --bad: #b42318;
+    --ok-bg: #e7f6ec; --warn-bg: #fff4e0; --bad-bg: #fdecea; --chip: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --card: #171b21; --text: #e8eaed; --muted: #98a2b3; --line: #2a303a;
+      --accent: #6e93ff; --accent-text: #0b1020; --ok: #5ccf8b; --warn: #f2b45a; --bad: #ff8a80;
+      --ok-bg: #12301f; --warn-bg: #33270e; --bad-bg: #3a1815; --chip: #1e2740;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 14px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .keybox { display: flex; gap: 8px; align-items: center; }
+  input[type=password], input[type=number] { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+  input[type=password] { width: 220px; }
+  input[type=number] { width: 64px; }
+  button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat .v { font-size: 24px; font-weight: 650; }
+  .stat .l { color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } input[type=password] { width: 150px; } }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); transition: .15s; }
+  .drop.over { border-color: var(--accent); background: var(--chip); }
+  .drop .fname { color: var(--text); font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; white-space: pre-wrap; }
+  .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .msg.warn { display: block; background: var(--warn-bg); color: var(--warn); }
+  .msg.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--chip); font-size: 12px; }
+  .chip.ins { background: var(--ok-bg); color: var(--ok); }
+  .chip.upd { background: var(--warn-bg); color: var(--warn); }
+  .chip.del { background: var(--bad-bg); color: var(--bad); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .tab { border-radius: 8px; padding: 6px 12px; }
+  .tab.active { background: var(--chip); border-color: var(--accent); }
+  .empty { color: var(--muted); padding: 16px 4px; }
+  code { background: var(--chip); padding: 1px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Party Alternate Name &mdash; Source API Console</h1>
+      <div class="sub">Pull endpoint: <code>GET /api/v1/party-alternate-names?since_seq=0</code> &middot; <a href="/docs">API docs</a></div>
+    </div>
+    <div class="keybox">
+      <label class="sub" for="key">API key</label>
+      <input id="key" type="password" placeholder="X-API-Key" autocomplete="off">
+      <button id="saveKey">Connect</button>
+    </div>
+  </header>
+
+  <div id="authMsg" class="msg"></div>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Upload next batch</h2>
+      <div class="drop" id="drop">
+        <div>Drop a CSV here or <a href="#" id="pick">choose a file</a></div>
+        <div class="fname" id="fname"></div>
+        <input type="file" id="file" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="row">
+        <button class="primary" id="upload" disabled>Upload &amp; release</button>
+        <span class="sub">New IDs are inserted, changed rows updated, identical rows ignored.</span>
+      </div>
+      <div id="uploadMsg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Practice tools</h2>
+      <div class="sub" style="margin-bottom:10px">Create real UPDATEs and soft deletes to test your MERGE logic.</div>
+      <div class="row" style="margin-top:0">
+        <button id="sim">Simulate updates</button>
+        <label class="sub">rows <input type="number" id="simCount" value="3" min="1" max="20"></label>
+      </div>
+      <div class="row">
+        <button class="danger" id="reset">Reset to initial 30</button>
+      </div>
+      <div id="toolMsg" class="msg"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="records">Records (latest 100)</button>
+      <button class="tab" data-tab="batches">Ingest batches</button>
+      <button class="tab" data-tab="pulls">API pull log</button>
+      <span style="flex:1"></span>
+      <button id="refresh">Refresh</button>
+    </div>
+    <div class="tablewrap" id="view"></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let activeTab = "records";
+let chosenFile = null;
+let cache = { records: [], batches: [], pulls: [] };
+
+const keyInput = $("key");
+try { keyInput.value = localStorage.getItem("apiKey") || ""; } catch (e) {}
+
+function headers() { return { "X-API-Key": keyInput.value.trim() }; }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+  let body = null;
+  try { body = await res.json(); } catch (e) {}
+  if (res.status === 401) throw Object.assign(new Error("Invalid or missing API key"), { auth: true });
+  if (!res.ok) throw new Error((body && body.detail) || `Request failed (${res.status})`);
+  return body;
+}
+
+function show(el, kind, text) { el.className = "msg " + kind; el.textContent = text; }
+function hide(el) { el.className = "msg"; el.textContent = ""; }
+
+function cell(text, cls) {
+  const td = document.createElement("td");
+  if (cls) td.className = cls;
+  td.textContent = text == null ? "" : String(text);
+  return td;
+}
+function chipCell(text, cls) {
+  const td = document.createElement("td");
+  const s = document.createElement("span");
+  s.className = "chip " + (cls || "");
+  s.textContent = text;
+  td.appendChild(s);
+  return td;
+}
+
+function renderStats(s) {
+  const items = [
+    ["Rows released", s.total_rows], ["Max api_seq", s.max_api_seq],
+    ["Not deleted / deleted", `${s.not_deleted} / ${s.soft_deleted}`],
+    ["Ingest batches", s.batches], ["API pulls", s.pull_requests],
+    ["Last pull", s.last_pull_at ? s.last_pull_at.replace("T", " ").replace("Z", " UTC") : "never"],
+  ];
+  const box = $("stats");
+  box.replaceChildren();
+  for (const [label, value] of items) {
+    const d = document.createElement("div"); d.className = "stat";
+    const v = document.createElement("div"); v.className = "v"; v.textContent = value;
+    if (label === "Last pull") v.style.fontSize = "14px";
+    const l = document.createElement("div"); l.className = "l"; l.textContent = label;
+    d.append(v, l); box.appendChild(d);
+  }
+}
+
+function buildTable(cols, rows, rowFn) {
+  if (!rows.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "Nothing here yet."; return d; }
+  const t = document.createElement("table");
+  const thead = t.createTHead().insertRow();
+  for (const c of cols) { const th = document.createElement("th"); th.textContent = c; thead.appendChild(th); }
+  const tb = t.createTBody();
+  for (const r of rows) { const tr = tb.insertRow(); for (const td of rowFn(r)) tr.appendChild(td); }
+  return t;
+}
+
+function renderView() {
+  const v = $("view"); v.replaceChildren();
+  if (activeTab === "records") {
+    v.appendChild(buildTable(
+      ["seq", "alternate_name_id", "party_id", "type", "full_name", "status", "reason", "deleted", "change", "batch"],
+      cache.records,
+      (r) => [
+        cell(r.api_seq, "mono"), cell(r.alternate_name_id, "mono"), cell(r.party_id, "mono"),
+        cell(r.alternate_name_type), cell(r.full_name), cell(r.record_status), cell(r.status_reason),
+        r.is_deleted_flag === "Y" ? chipCell("Y", "del") : cell("N"),
+        chipCell(r.api_change_type, r.api_change_type === "INSERT" ? "ins" : "upd"),
+        cell(r.api_batch_id, "mono"),
+      ]));
+  } else if (activeTab === "batches") {
+    v.appendChild(buildTable(
+      ["batch_id", "source", "file", "received", "rows", "ins", "upd", "same", "rej", "status", "max_seq"],
+      cache.batches,
+      (b) => [
+        cell(b.batch_id, "mono"), cell(b.source), cell(b.filename), cell(b.received_at.replace("T", " ").replace("Z", "")),
+        cell(b.rows_received), cell(b.inserted), cell(b.updated), cell(b.unchanged), cell(b.rejected),
+        chipCell(b.status, b.status === "SUCCESS" ? "ins" : "upd"), cell(b.max_seq_after, "mono"),
+      ]));
+  } else {
+    v.appendChild(buildTable(
+      ["time (UTC)", "client", "since_seq", "limit", "returned", "next_since_seq", "ms"],
+      cache.pulls,
+      (p) => [cell(p.ts.replace("T", " ").replace("Z", "")), cell(p.client), cell(p.since_seq, "mono"), cell(p.page_limit),
+              cell(p.rows_returned), cell(p.next_since_seq, "mono"), cell(p.duration_ms)]));
+  }
+}
+
+async function refresh() {
+  try {
+    const [s, rec, bat, pul] = await Promise.all([
+      api("/api/v1/status"), api("/api/v1/admin/records?limit=100"),
+      api("/api/v1/admin/batches?limit=30"), api("/api/v1/admin/request-log?limit=30"),
+    ]);
+    hide($("authMsg"));
+    cache = { records: rec.data, batches: bat.data, pulls: pul.data };
+    renderStats(s); renderView();
+  } catch (e) {
+    if (e.auth) show($("authMsg"), "warn", keyInput.value ? "That API key was rejected." : "Enter your API key and press Connect.");
+    else show($("authMsg"), "bad", e.message);
+  }
+}
+
+$("saveKey").onclick = () => { try { localStorage.setItem("apiKey", keyInput.value.trim()); } catch (e) {} refresh(); };
+keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") $("saveKey").click(); });
+$("refresh").onclick = refresh;
+
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+  b.classList.add("active"); activeTab = b.dataset.tab; renderView();
+});
+
+// file picking / drag-drop
+function setFile(f) {
+  chosenFile = f; $("fname").textContent = f ? f.name : ""; $("upload").disabled = !f; hide($("uploadMsg"));
+}
+$("pick").onclick = (e) => { e.preventDefault(); $("file").click(); };
+$("file").onchange = (e) => setFile(e.target.files[0] || null);
+const drop = $("drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
+
+function summarize(r) {
+  let t = `Batch ${r.batch_id}\nreceived ${r.rows_received} | inserted ${r.inserted} | updated ${r.updated} | unchanged ${r.unchanged} | rejected ${r.rejected}\nmax api_seq is now ${r.max_seq_after}`;
+  if (r.errors && r.errors.length) t += "\n\nIssues:\n- " + r.errors.slice(0, 8).join("\n- ");
+  return t;
+}
+
+$("upload").onclick = async () => {
+  if (!chosenFile) return;
+  const btn = $("upload"); btn.disabled = true;
+  try {
+    const fd = new FormData(); fd.append("file", chosenFile);
+    const r = await api("/api/v1/admin/upload", { method: "POST", body: fd });
+    setFile(null); $("file").value = "";
+    show($("uploadMsg"), r.status === "SUCCESS" ? "ok" : "warn", summarize(r));
+    refresh();
+  } catch (e) { show($("uploadMsg"), "bad", e.message); btn.disabled = false; }
+};
+
+$("sim").onclick = async () => {
+  try {
+    const n = Math.max(1, Math.min(20, parseInt($("simCount").value || "3", 10)));
+    const r = await api(`/api/v1/admin/simulate-updates?count=${n}`, { method: "POST" });
+    show($("toolMsg"), "ok", summarize(r)); refresh();
+  } catch (e) { show($("toolMsg"), "bad", e.message); }
+};
+
+$("reset").onclick = async () => {
+  if (!confirm("Delete all data, logs and batches, and reload the initial 30 rows?")) return;
+  try {
+    const r = await api("/api/v1/admin/reset", { method: "POST" });
+    show($("toolMsg"), "ok", "Reset done.\n" + summarize(r)); refresh();
+  } catch (e) { show($("toolMsg"), "bad", e.message); }
+};
+
+refresh();
+setInterval(() => { if (keyInput.value) refresh(); }, 10000);
+</script>
+</body>
+</html>
