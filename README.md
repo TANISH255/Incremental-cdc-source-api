@@ -1,4 +1,4 @@
-# Party Alternate Name: incremental source API
+# Incremental source API
 
 A small FastAPI app that behaves like a production source system for your Databricks practice pipeline.
 
