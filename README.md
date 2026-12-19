@@ -9,7 +9,7 @@ A small FastAPI app that behaves like a production source system for your Databr
 ## Run locally
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-docker.txt
 API_KEY=my-secret uvicorn app.main:app --reload
 ```
 
@@ -26,6 +26,35 @@ docker run --env-file .env -p 8000:8000 -v party_data:/app/data party-api
 ```
 
 Put `API_KEY=your-secret-key` in `.env`. Docker passes it to the container at run time; the key is not copied into the image.
+
+## Run on Cloudflare Workers with D1
+
+The Cloudflare Worker uses `src/entry.py` and the D1 database configured in `wrangler.toml`. Install [uv](https://docs.astral.sh/uv/) and Node.js, then create a local `.dev.vars` file:
+
+```dotenv
+API_KEY=your-local-development-key
+```
+
+Run the Worker locally with the Python Workers toolchain:
+
+```bash
+uv run pywrangler dev
+```
+
+The first database-backed request seeds the initial 30 records. The migration `0001_init_schema.sql` was already applied remotely as an empty migration, so apply the new schema migration with:
+
+```bash
+npx wrangler d1 migrations apply party-altname-db --remote
+```
+
+Set the production API key as a Worker secret, then deploy:
+
+```bash
+npx wrangler secret put API_KEY
+uv run pywrangler deploy
+```
+
+Do not put the production key in `wrangler.toml` or commit `.dev.vars`.
 
 ## Try the incremental flow
 

@@ -1,4 +1,10 @@
 .env
 .env.*
 !.env.example
+.dev.vars
+.wrangler/
+.venv/
+.venv-workers/
+python_modules/
+pylock.toml
 __pycache__/
