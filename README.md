@@ -1,6 +1,6 @@
 # Incremental source API
 
-A small FastAPI app that behaves like a production source system for your Databricks practice pipeline.
+A small FastAPI app that behaves like a production source system for your Databricks pipeline.
 
 - It starts with **30 of the 50 rows** (`seed/seed_initial_30.csv`).
 - You release the remaining rows by uploading a CSV in the web console.
