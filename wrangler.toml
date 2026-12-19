@@ -1,0 +1,12 @@
+name = "incremental-cdc-source-api"
+main = "src/entry.py"
+compatibility_date = "2026-12-16"
+compatibility_flags = ["python_workers"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "party-altname-db"
+database_id = "471341eb-b865-48c3-b9e7-0c33e7539d82"
+
+
+
