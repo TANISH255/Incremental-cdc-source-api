@@ -35,7 +35,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Party Alternate Name Source API",
+    title="Source API",
     description="Incremental source for a Databricks practice pipeline. Pull with `since_seq`.",
     version="1.0.0",
     lifespan=lifespan,

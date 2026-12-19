@@ -22,8 +22,10 @@ Docker:
 
 ```bash
 docker build -t party-api .
-docker run -p 8000:8000 -e API_KEY=my-secret -v party_data:/app/data party-api
+docker run --env-file .env -p 8000:8000 -v party_data:/app/data party-api
 ```
+
+Put `API_KEY=your-secret-key` in `.env`. Docker passes it to the container at run time; the key is not copied into the image.
 
 ## Try the incremental flow
 

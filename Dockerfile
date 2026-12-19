@@ -16,5 +16,5 @@ RUN mkdir -p /app/data
 VOLUME ["/app/data"]
 
 EXPOSE 8000
-# Always set API_KEY at run time:  docker run -e API_KEY=... -p 8000:8000 ...
+# Pass API_KEY at run time with: docker run --env-file .env -p 8000:8000 ...
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
